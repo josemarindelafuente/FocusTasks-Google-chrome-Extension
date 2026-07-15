@@ -14,7 +14,17 @@
     en: {
       tabTimer: "Timer",
       tabTasks: "Tasks",
+      tabOptions: "Options",
       sectionsAria: "Sections",
+
+      logoAlt: "FocusTasks logo",
+      optionsTitle: "Settings",
+      focusDurationLabel: "Focus duration (minutes)",
+      breakDurationLabel: "Break duration (minutes)",
+      durationHint: "Applied on reset or mode switch.",
+      soundVolumeLabel: "Notification sound volume",
+      volumeHint: "Only affects the sound in the popup.",
+      invalidDuration: "Duration must be between 1 and 180 minutes.",
 
       modeFocus: "Focus",
       modeBreak: "Break",
@@ -63,7 +73,17 @@
     es: {
       tabTimer: "Temporizador",
       tabTasks: "Tareas",
+      tabOptions: "Opciones",
       sectionsAria: "Secciones",
+
+      logoAlt: "Logo de FocusTasks",
+      optionsTitle: "Configuración",
+      focusDurationLabel: "Duración de concentración (minutos)",
+      breakDurationLabel: "Duración de descanso (minutos)",
+      durationHint: "Se aplica al reiniciar o cambiar de modo.",
+      soundVolumeLabel: "Volumen del sonido de notificación",
+      volumeHint: "Solo afecta el sonido dentro del popup.",
+      invalidDuration: "La duración debe estar entre 1 y 180 minutos.",
 
       modeFocus: "Concentración",
       modeBreak: "Descanso",

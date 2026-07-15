@@ -32,6 +32,7 @@ const DEFAULT_STATE = {
   justFinished: null, // { mode } cuando termina un período, se limpia al leerlo desde el popup
   language: getDefaultLanguage(),
   notificationMode: "system", // "system" | "none"
+  soundVolume: 1, // 0.0 – 1.0, volumen del beep local en el popup
 };
 
 const MIN_DURATION_SECONDS = 60; // piso para los botones ±1/±5 minutos
@@ -223,6 +224,35 @@ async function setCustomTime(totalSecondsRaw) {
   await setState(updates);
 }
 
+/**
+ * Actualiza las duraciones por defecto de concentración y descanso.
+ * Si el timer no está corriendo, también actualiza remainingSeconds al
+ * valor del modo actual para reflejar el nuevo default de inmediato.
+ */
+async function setDefaultDurations(focusMinutes, breakMinutes) {
+  const state = await getState();
+  const focusSeconds = Math.min(
+    MAX_DURATION_SECONDS,
+    Math.max(MIN_DURATION_SECONDS, Math.round(focusMinutes) * 60)
+  );
+  const breakSeconds = Math.min(
+    MAX_DURATION_SECONDS,
+    Math.max(MIN_DURATION_SECONDS, Math.round(breakMinutes) * 60)
+  );
+
+  const updates = {
+    focusDuration: focusSeconds,
+    breakDuration: breakSeconds,
+  };
+
+  if (state.timerStatus !== STATUS.RUNNING) {
+    const merged = { ...state, ...updates };
+    updates.remainingSeconds = durationForMode(merged, state.mode);
+  }
+
+  await setState(updates);
+}
+
 async function finishPeriod(stateBeforeFinish) {
   const state = stateBeforeFinish || (await getState());
   await chrome.alarms.clear(ALARM_NAME);
@@ -306,6 +336,9 @@ async function handleMessage(message) {
       return getSyncedState();
     case "SET_TIME":
       await setCustomTime(message.totalSeconds);
+      return getSyncedState();
+    case "SET_DURATIONS":
+      await setDefaultDurations(message.focusMinutes, message.breakMinutes);
       return getSyncedState();
     case "CLEAR_JUST_FINISHED":
       await setState({ justFinished: null });

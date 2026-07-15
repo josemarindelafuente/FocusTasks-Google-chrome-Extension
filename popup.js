@@ -15,8 +15,10 @@ const appEl = document.getElementById("app");
 
 const tabBtnTimer = document.getElementById("tabBtnTimer");
 const tabBtnTasks = document.getElementById("tabBtnTasks");
+const tabBtnOptions = document.getElementById("tabBtnOptions");
 const panelTimer = document.getElementById("panelTimer");
 const panelTasks = document.getElementById("panelTasks");
+const panelOptions = document.getElementById("panelOptions");
 
 const modeBadge = document.getElementById("modeBadge");
 const statusText = document.getElementById("statusText");
@@ -46,11 +48,17 @@ const taskList = document.getElementById("taskList");
 const emptyState = document.getElementById("emptyState");
 const btnClearCompleted = document.getElementById("btnClearCompleted");
 
+const focusDurationInput = document.getElementById("focusDurationInput");
+const breakDurationInput = document.getElementById("breakDurationInput");
+const soundVolumeSlider = document.getElementById("soundVolumeSlider");
+const soundVolumeValue = document.getElementById("soundVolumeValue");
+
 let refreshIntervalId = null;
 let isAddingTask = false;
 let currentLanguage = getDefaultLanguage();
 let currentTheme = getDefaultTheme();
 let currentNotificationMode = "system";
+let currentSoundVolume = 1;
 let lastTimerState = null;
 let isEditingTimerDisplay = false;
 let invalidTimeMessageTimeoutId = null;
@@ -63,14 +71,17 @@ async function loadPreferences() {
     language: getDefaultLanguage(),
     theme: getDefaultTheme(),
     notificationMode: "system",
+    soundVolume: 1,
   });
   currentLanguage = stored.language;
   currentTheme = stored.theme;
   // Solo quedan dos modos válidos ("system"/"none"); cualquier otro valor
   // guardado antes (por ejemplo el retirado "fullscreen") cae al default.
   currentNotificationMode = stored.notificationMode === "none" ? "none" : "system";
+  currentSoundVolume = clampSoundVolume(stored.soundVolume);
   applyTheme(currentTheme);
   applyI18n(currentLanguage);
+  applySoundVolume(currentSoundVolume);
   notificationModeSelect.value = currentNotificationMode;
 }
 
@@ -107,6 +118,10 @@ function applyI18n(lang) {
     el.placeholder = t(el.dataset.i18nPlaceholder, lang);
   });
 
+  document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+    el.alt = t(el.dataset.i18nAlt, lang);
+  });
+
   // Reflejar el idioma en textos generados dinámicamente.
   if (lastTimerState) renderTimerState(lastTimerState);
   refreshTaskAriaLabels();
@@ -141,16 +156,25 @@ notificationModeSelect.addEventListener("change", async () => {
 
 function showTab(tab) {
   const isTimer = tab === "timer";
+  const isTasks = tab === "tasks";
+  const isOptions = tab === "options";
+
   panelTimer.classList.toggle("hidden", !isTimer);
-  panelTasks.classList.toggle("hidden", isTimer);
+  panelTasks.classList.toggle("hidden", !isTasks);
+  panelOptions.classList.toggle("hidden", !isOptions);
+
   tabBtnTimer.classList.toggle("active", isTimer);
-  tabBtnTasks.classList.toggle("active", !isTimer);
+  tabBtnTasks.classList.toggle("active", isTasks);
+  tabBtnOptions.classList.toggle("active", isOptions);
+
   tabBtnTimer.setAttribute("aria-selected", String(isTimer));
-  tabBtnTasks.setAttribute("aria-selected", String(!isTimer));
+  tabBtnTasks.setAttribute("aria-selected", String(isTasks));
+  tabBtnOptions.setAttribute("aria-selected", String(isOptions));
 }
 
 tabBtnTimer.addEventListener("click", () => showTab("timer"));
 tabBtnTasks.addEventListener("click", () => showTab("tasks"));
+tabBtnOptions.addEventListener("click", () => showTab("options"));
 
 // ---------- Comunicación con el service worker ----------
 
@@ -229,6 +253,7 @@ async function loadTimerState() {
  */
 function playNotificationSoundIfSystemMode(notificationMode) {
   if (notificationMode !== "system") return;
+  notificationSound.volume = currentSoundVolume;
   notificationSound.currentTime = 0;
   notificationSound.play().catch(() => {
     // Reproducción bloqueada por el navegador; la notificación de Chrome
@@ -537,6 +562,94 @@ taskForm.addEventListener("submit", async (event) => {
 
 btnClearCompleted.addEventListener("click", clearCompletedTasks);
 
+// ---------- Opciones ----------
+
+const MIN_OPTIONS_MINUTES = 1;
+const MAX_OPTIONS_MINUTES = 180;
+
+function clampSoundVolume(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return 1;
+  return Math.min(1, Math.max(0, numeric));
+}
+
+function applySoundVolume(volume) {
+  currentSoundVolume = clampSoundVolume(volume);
+  notificationSound.volume = currentSoundVolume;
+  soundVolumeSlider.value = String(Math.round(currentSoundVolume * 100));
+  soundVolumeValue.textContent = `${Math.round(currentSoundVolume * 100)}%`;
+}
+
+function parseDurationMinutes(rawValue) {
+  const minutes = parseInt(String(rawValue).trim(), 10);
+  if (!Number.isFinite(minutes)) return null;
+  if (minutes < MIN_OPTIONS_MINUTES || minutes > MAX_OPTIONS_MINUTES) return null;
+  return minutes;
+}
+
+function showInvalidDurationFeedback(input) {
+  input.classList.add("invalid");
+  input.setAttribute("aria-label", t("invalidDuration", currentLanguage));
+  setTimeout(() => {
+    input.classList.remove("invalid");
+    const labelKey =
+      input === focusDurationInput ? "focusDurationLabel" : "breakDurationLabel";
+    input.setAttribute("aria-label", t(labelKey, currentLanguage));
+  }, 1500);
+}
+
+async function loadOptions() {
+  const state = await sendTimerMessage({ type: "GET_TIMER_STATE" });
+  focusDurationInput.value = String(Math.round(state.focusDuration / 60));
+  breakDurationInput.value = String(Math.round(state.breakDuration / 60));
+}
+
+async function saveDurationsFromInputs() {
+  const focusMinutes = parseDurationMinutes(focusDurationInput.value);
+  const breakMinutes = parseDurationMinutes(breakDurationInput.value);
+
+  if (focusMinutes === null) {
+    showInvalidDurationFeedback(focusDurationInput);
+    return;
+  }
+  if (breakMinutes === null) {
+    showInvalidDurationFeedback(breakDurationInput);
+    return;
+  }
+
+  const updated = await sendTimerMessage({
+    type: "SET_DURATIONS",
+    focusMinutes,
+    breakMinutes,
+  });
+  focusDurationInput.value = String(Math.round(updated.focusDuration / 60));
+  breakDurationInput.value = String(Math.round(updated.breakDuration / 60));
+  renderTimerState(updated);
+}
+
+focusDurationInput.addEventListener("change", saveDurationsFromInputs);
+breakDurationInput.addEventListener("change", saveDurationsFromInputs);
+
+focusDurationInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    focusDurationInput.blur();
+  }
+});
+
+breakDurationInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    breakDurationInput.blur();
+  }
+});
+
+soundVolumeSlider.addEventListener("input", async () => {
+  const volume = clampSoundVolume(Number(soundVolumeSlider.value) / 100);
+  applySoundVolume(volume);
+  await savePreference("soundVolume", volume);
+});
+
 // Si las tareas o las estadísticas cambian desde otro contexto (por ejemplo,
 // el service worker incrementando pomodoroStats al terminar un foco),
 // mantenemos el popup sincronizado sin necesidad de mensajería explícita.
@@ -557,6 +670,7 @@ async function init() {
   await loadTimerState();
   await loadTasks();
   await loadStats();
+  await loadOptions();
 }
 
 init();

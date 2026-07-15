@@ -57,6 +57,17 @@
           >
             Tasks
           </button>
+          <button
+            type="button"
+            class="tab-btn"
+            id="tabBtnOptions"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panelOptions"
+            data-i18n="tabOptions"
+          >
+            Options
+          </button>
         </nav>
       </header>
 
@@ -203,6 +214,64 @@
           <button type="button" id="btnClearCompleted" class="clear-completed-btn hidden" data-i18n="clearCompleted">
             Delete completed tasks
           </button>
+        </section>
+
+        <!-- Panel: Opciones -->
+        <section id="panelOptions" class="panel hidden" role="tabpanel" aria-labelledby="tabBtnOptions">
+          <div class="options-header">
+            <img
+              src="logo.png"
+              alt="FocusTasks"
+              class="options-logo"
+              data-i18n-alt="logoAlt"
+            />
+          </div>
+
+          <h2 class="options-title" data-i18n="optionsTitle">Settings</h2>
+
+          <div class="options-group">
+            <label for="focusDurationInput" data-i18n="focusDurationLabel">Focus duration (minutes)</label>
+            <input
+              type="number"
+              id="focusDurationInput"
+              class="options-input"
+              min="1"
+              max="180"
+              step="1"
+              data-i18n-aria="focusDurationLabel"
+            />
+            <p class="options-hint" data-i18n="durationHint">Applied on reset or mode switch.</p>
+          </div>
+
+          <div class="options-group">
+            <label for="breakDurationInput" data-i18n="breakDurationLabel">Break duration (minutes)</label>
+            <input
+              type="number"
+              id="breakDurationInput"
+              class="options-input"
+              min="1"
+              max="180"
+              step="1"
+              data-i18n-aria="breakDurationLabel"
+            />
+          </div>
+
+          <div class="options-group">
+            <label for="soundVolumeSlider" data-i18n="soundVolumeLabel">Notification sound volume</label>
+            <div class="volume-row">
+              <input
+                type="range"
+                id="soundVolumeSlider"
+                class="volume-slider"
+                min="0"
+                max="100"
+                step="1"
+                data-i18n-aria="soundVolumeLabel"
+              />
+              <span id="soundVolumeValue" class="volume-value">100%</span>
+            </div>
+            <p class="options-hint" data-i18n="volumeHint">Only affects the sound in the popup.</p>
+          </div>
         </section>
       </main>
 

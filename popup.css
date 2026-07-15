@@ -194,9 +194,9 @@ body {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 9px 10px;
+  padding: 9px 8px;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -632,4 +632,94 @@ body {
 
 .app[data-mode="break"] .footer-link:hover {
   color: var(--break-accent-strong);
+}
+
+/* ---------- Opciones ---------- */
+.options-header {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.options-logo {
+  display: block;
+  max-width: 220px;
+  width: 100%;
+  height: auto;
+}
+
+.options-title {
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+}
+
+.options-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.options-group:last-child {
+  margin-bottom: 0;
+}
+
+.options-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.options-input {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.options-input:focus {
+  border-color: var(--focus-accent);
+  box-shadow: 0 0 0 3px var(--focus-bg-soft);
+}
+
+.options-input.invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(224, 86, 122, 0.25);
+}
+
+.options-hint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.volume-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.volume-slider {
+  flex: 1;
+  accent-color: var(--focus-accent);
+  cursor: pointer;
+}
+
+.volume-value {
+  min-width: 40px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--focus-accent-strong);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
