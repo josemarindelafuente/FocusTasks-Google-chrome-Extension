@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <title>FocusTasks</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app" id="app" data-mode="focus">
+      <header class="app-header">
+        <div class="brand-row">
+          <div class="brand">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span class="brand-name">FocusTasks</span>
+          </div>
+          <div class="settings-bar">
+            <div class="lang-toggle" id="langToggle" role="group" data-i18n-aria="languageGroupAria">
+              <button type="button" class="lang-btn" id="langBtnEn" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" id="langBtnEs" data-lang="es">ES</button>
+            </div>
+            <button type="button" class="theme-toggle-btn" id="btnThemeToggle">
+              <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path
+                  d="M12 4V2m0 20v-2M4 12H2m20 0h-2M5.6 5.6L4.2 4.2m15.6 15.6-1.4-1.4M5.6 18.4 4.2 19.8M18.4 5.6l1.4-1.4M12 7a5 5 0 100 10 5 5 0 000-10z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <nav class="tabs" role="tablist" data-i18n-aria="sectionsAria">
+          <button
+            type="button"
+            class="tab-btn active"
+            id="tabBtnTimer"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panelTimer"
+            data-i18n="tabTimer"
+          >
+            Timer
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            id="tabBtnTasks"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panelTasks"
+            data-i18n="tabTasks"
+          >
+            Tasks
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <!-- Panel: Temporizador -->
+        <section id="panelTimer" class="panel" role="tabpanel" aria-labelledby="tabBtnTimer">
+          <div class="mode-indicator">
+            <span class="mode-badge" id="modeBadge">Focus</span>
+            <p class="status-text" id="statusText">Ready to start</p>
+          </div>
+
+          <input
+            type="text"
+            class="timer-display"
+            id="timerDisplay"
+            value="25:00"
+            maxlength="6"
+            autocomplete="off"
+            data-i18n-aria="editTime"
+          />
+
+          <div class="adjust-row">
+            <button
+              type="button"
+              class="icon-btn"
+              id="btnMinus5"
+              data-i18n-aria="subtractMinutes"
+              data-minutes="5"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M5 11h14v2H5z" fill="currentColor" />
+              </svg>
+              <span class="icon-btn-label">5</span>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              id="btnMinus1"
+              data-i18n-aria="subtractMinutes"
+              data-minutes="1"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M5 11h14v2H5z" fill="currentColor" />
+              </svg>
+              <span class="icon-btn-label">1</span>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              id="btnPlus1"
+              data-i18n-aria="addMinutes"
+              data-minutes="1"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z" fill="currentColor" />
+              </svg>
+              <span class="icon-btn-label">1</span>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              id="btnPlus5"
+              data-i18n-aria="addMinutes"
+              data-minutes="5"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z" fill="currentColor" />
+              </svg>
+              <span class="icon-btn-label">5</span>
+            </button>
+          </div>
+
+          <div class="main-controls">
+            <button type="button" class="control-btn secondary" id="btnReset" data-i18n-aria="reset">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path
+                  d="M12 5V2L7 6l5 4V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
+
+            <button type="button" class="control-btn primary" id="btnPlayPause">
+              <svg viewBox="0 0 24 24" width="28" height="28" id="iconPlay" aria-hidden="true">
+                <path d="M8 5v14l11-7z" fill="currentColor" />
+              </svg>
+              <svg viewBox="0 0 24 24" width="28" height="28" id="iconPause" class="hidden" aria-hidden="true">
+                <path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor" />
+              </svg>
+            </button>
+
+            <button type="button" class="control-btn secondary" id="btnSwitchMode" data-i18n-aria="switchMode">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path
+                  d="M7 7h8l-2.5-2.5L14 3l5 5-5 5-1.5-1.5L15 9H7zm10 10H9l2.5 2.5L10 21l-5-5 5-5 1.5 1.5L9 15h8z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <div class="notify-mode-row">
+            <label for="notificationModeSelect" data-i18n="notifyModeLabel">When the timer finishes:</label>
+            <select id="notificationModeSelect">
+              <option value="system" data-i18n="notifyModeSystem">System notification</option>
+              <option value="none" data-i18n="notifyModeNone">No notification</option>
+            </select>
+          </div>
+
+          <div class="stats-row" role="group" data-i18n-aria="statsSectionAria">
+            <div class="stat-card">
+              <span class="stat-value" id="statTodayValue">0</span>
+              <span class="stat-label" data-i18n="statsToday">Today</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="statTotalValue">0</span>
+              <span class="stat-label" data-i18n="statsTotal">Total</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel: Tareas -->
+        <section id="panelTasks" class="panel hidden" role="tabpanel" aria-labelledby="tabBtnTasks">
+          <form id="taskForm" class="task-form">
+            <input
+              type="text"
+              id="taskInput"
+              class="task-input"
+              data-i18n-placeholder="taskPlaceholder"
+              maxlength="200"
+              autocomplete="off"
+            />
+            <button type="submit" class="add-task-btn" id="btnAddTask" data-i18n-aria="addTask">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z" fill="currentColor" />
+              </svg>
+            </button>
+          </form>
+
+          <ul id="taskList" class="task-list"></ul>
+
+          <p id="emptyState" class="empty-state hidden" data-i18n="emptyTasks">No tasks yet. Add your first one!</p>
+
+          <button type="button" id="btnClearCompleted" class="clear-completed-btn hidden" data-i18n="clearCompleted">
+            Delete completed tasks
+          </button>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <a
+          class="footer-link"
+          href="https://www.marindelafuente.com.ar"
+          target="_blank"
+          rel="noopener noreferrer"
+        >www.marindelafuente.com.ar</a>
+      </footer>
+    </div>
+
+    <audio id="notificationSound" src="sounds/notification.mp3" preload="auto"></audio>
+
+    <script src="i18n.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
